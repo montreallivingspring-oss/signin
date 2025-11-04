@@ -734,9 +734,9 @@
         function loadFromGoogleSheets() {
             updateSyncStatus('正在从Google Sheets加载数据...', 'syncing');
             
-            const webAppUrl = 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
+            const webAppUrl = 'https://script.google.com/macros/s/AKfycbzLZSGL2DLnedUdqWmBAjlB6vncgFuqjQb-S9ftCrzkRYrXd4zKo3d9ep50gwfhII0Q/exec';
             
-            if (webAppUrl === 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE') {
+            if (webAppUrl === 'https://script.google.com/macros/s/AKfycbzLZSGL2DLnedUdqWmBAjlB6vncgFuqjQb-S9ftCrzkRYrXd4zKo3d9ep50gwfhII0Q/exec') {
                 updateSyncStatus('请先配置Google Apps Script Web App URL', 'error');
                 alert('请先部署Google Apps Script并配置Web App URL');
                 return;
@@ -1201,4 +1201,5 @@
         document.addEventListener('DOMContentLoaded', init);
     </script>
 </body>
+
 </html>

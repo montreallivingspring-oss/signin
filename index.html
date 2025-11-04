@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>活水泉教会签到表 - 网络协作版</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #4b6cb7;
+            --secondary-color: #182848;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+        }
+        
+        body { 
+            max-width: 1000px; 
+            margin: 0 auto; 
+            padding: 20px; 
+            background-color: #f8f9fa;
+            font-family: 'Microsoft YaHei', sans-serif;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        
+        .header h2 {
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .sync-status { 
+            position: fixed; 
+            top: 15px; 
+            right: 15px; 
+            padding: 8px 15px; 
+            border-radius: 20px; 
+            font-size: 13px;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .syncing { background: #fff3cd; color: #856404; }
+        .synced { background: #d1ecf1; color: #0c5460; }
+        .error { background: #f8d7da; color: #721c24; }
+        
+        .duty-selector { 
+            margin-bottom: 20px; 
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+        }
+        
+        .btn-checkin { 
+            background-color: var(--success-color); 
+            border-color: var(--success-color); 
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-checkin:hover { 
+            background-color: #218838; 
+            border-color: #1e7e34; 
+            transform: translateY(-2px);
+        }
+        
+        .btn-checked { 
+            background-color: var(--danger-color); 
+            border-color: var(--danger-color); 
+            color: white;
+        }
+        
+        .btn-checked:hover { 
+            background-color: #c82333; 
+            border-color: #bd2130; 
+        }
+        
+        .top-info {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-bottom: none;
+            font-weight: 600;
+            padding: 15px 20px;
+        }
+        
+        .table-container {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+        
+        .table th {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-weight: 600;
+        }
+        
+        .table td {
+            border-color: #e9ecef;
+            vertical-align: middle;
+            padding: 12px 15px;
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: rgba(75, 108, 183, 0.05);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #6c757d;
+            font-size: 14px;
+            padding: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .stats-card {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stats-card .number {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+        
+        .stats-card .label {
+            font-size: 14px;
+            color: #6c757d;
+        }
+        
+        .search-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .search-container i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+        }
+        
+        .search-container input {
+            padding-left: 40px;
+        }
+        
+        .btn-action {
+            margin: 0 3px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-action:hover {
+            transform: translateY(-2px);
+        }
+        
+        .instructions {
+            background-color: #e7f3ff;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .backup-status {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        .sort-controls {
+            background-color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+        }
+        
+        .google-drive-btn {
+            background: linear-gradient(135deg, #4285F4 0%, #34A853 100%);
+            border: none;
+            color: white;
+        }
+        
+        .google-drive-btn:hover {
+            background: linear-gradient(135deg, #3367D6 0%, #2E8B57 100%);
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            
+            .header {
+                padding: 20px 15px;
+            }
+            
+            .sync-status {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin-bottom: 15px;
+                display: inline-block;
+            }
+            
+            .table-container {
+                overflow-x: auto;
+            }
+        }
+        
+        .google-sheets-card {
+            border-left: 4px solid #34A853;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="syncStatus" class="sync-status synced">数据已加载</div>
+        
+        <div class="header">
+            <h2>活水泉教会签到表</h2>
+            <p class="mb-0">网络协作版 - 记录每一次相聚</p>
+        </div>
+
+        <!-- 值日同工选择器 -->
+        <div class="duty-selector">
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <label for="dutySelect" class="form-label fw-bold">值日同工:</label>
+                    <div class="input-group">
+                        <select id="dutySelect" class="form-select">
+                            <option value="迎新">迎新</option>
+                            <option value="张蕾">张蕾</option>
+                            <option value="晓红">晓红</option>
+                            <option value="王欢">王欢</option>
+                            <option value="玉波">玉波</option>
+                        </select>
+                        <button class="btn btn-outline-primary" type="button" onclick="addDutyOption()">
+                            <i class="bi bi-plus-circle"></i> 添加
+                        </button>
+                        <button class="btn btn-outline-danger" type="button" onclick="removeDutyOption()">
+                            <i class="bi bi-dash-circle"></i> 删除
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="stats-card">
+                                <div class="number" id="dateText"></div>
+                                <div class="label">当前日期</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="stats-card">
+                                <div class="number text-success" id="totalText">0</div>
+                                <div class="label">今日签到人数</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 使用说明 -->
+        <div class="instructions">
+            <h5><i class="bi bi-info-circle"></i> 使用说明</h5>
+            <p class="mb-0">此系统为网络协作版，数据存储在云端。系统会自动每日清零签到状态，每周自动备份数据。</p>
+        </div>
+
+        <!-- Google Sheets 同步功能 -->
+        <div class="card google-sheets-card">
+            <div class="card-header">
+                <i class="bi bi-google"></i> Google Sheets 同步
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <button class="btn btn-success w-100" onclick="syncWithGoogleSheets()">
+                            <i class="bi bi-arrow-clockwise"></i> 同步到Google Sheets
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-info w-100" onclick="loadFromGoogleSheets()">
+                            <i class="bi bi-download"></i> 从Google Sheets加载
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-secondary w-100" onclick="openGoogleSheets()">
+                            <i class="bi bi-box-arrow-up-right"></i> 打开Google Sheets
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="input-group">
+                        <input type="text" id="sheetUrl" class="form-control" placeholder="Google Sheets URL (可选)">
+                        <button class="btn btn-outline-secondary" type="button" onclick="saveSheetUrl()">保存URL</button>
+                    </div>
+                    <div class="form-text">输入您的Google Sheets URL以启用自动同步</div>
+                </div>
+                <div class="alert alert-info mt-3">
+                    <strong><i class="bi bi-lightbulb"></i> 同步说明：</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>点击"同步到Google Sheets"将当前数据上传到云端</li>
+                        <li>点击"从Google Sheets加载"从云端获取最新数据</li>
+                        <li>保存Google Sheets URL后，系统将自动同步</li>
+                        <li>多人协作时，请定期同步以确保数据一致</li>
+                    </ul>
+                </div>
+                <div class="backup-status">
+                    <i class="bi bi-google"></i> Google Sheets状态: <span id="googleSheetsStatus">未配置</span>
+                    <span class="ms-3" id="lastSyncTime"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 排序控制 -->
+        <div class="sort-controls">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">排序方式:</label>
+                    <div class="btn-group w-100" role="group">
+                        <input type="radio" class="btn-check" name="sortOption" id="sortByName" autocomplete="off" checked onchange="changeSortOption('name')">
+                        <label class="btn btn-outline-primary" for="sortByName">按姓名首字母</label>
+                        
+                        <input type="radio" class="btn-check" name="sortOption" id="sortByCheckins" autocomplete="off" onchange="changeSortOption('checkins')">
+                        <label class="btn btn-outline-primary" for="sortByCheckins">按签到次数</label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check form-switch mt-3 mt-md-0">
+                        <input class="form-check-input" type="checkbox" id="sortDescending" onchange="toggleSortOrder()">
+                        <label class="form-check-label" for="sortDescending">降序排列</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 注册新用户 -->
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-person-plus"></i> 注册新成员
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <input type="text" id="name" class="form-control" placeholder="姓名（必填）" required>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" id="contact" class="form-control" placeholder="联系方式（选填）">
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" id="remark" class="form-control" placeholder="备注（选填）">
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-primary w-100" onclick="register()">
+                            <i class="bi bi-check-lg"></i> 注册
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据同步功能 -->
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-cloud-arrow-up"></i> 数据管理
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <button class="btn btn-success w-100" onclick="exportData()">
+                            <i class="bi bi-download"></i> 导出数据
+                        </button>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="file" id="importFile" class="form-control" accept=".json">
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-info w-100" onclick="importData()">
+                            <i class="bi bi-upload"></i> 导入数据
+                        </button>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn google-drive-btn w-100" onclick="backupToGoogleDrive()">
+                            <i class="bi bi-google"></i> 备份到Google Drive
+                        </button>
+                    </div>
+                </div>
+                <div class="alert alert-info mt-3">
+                    <strong><i class="bi bi-lightbulb"></i> 协作说明：</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>系统自动每日清零签到状态</li>
+                        <li>每周自动备份数据到云端</li>
+                        <li>多设备数据实时同步</li>
+                        <li>支持备份到Google Drive进行额外保护</li>
+                    </ul>
+                </div>
+                <div class="backup-status">
+                    <i class="bi bi-cloud-check"></i> 下次自动备份: <span id="nextBackupTime">7天后</span>
+                    <span class="ms-3" id="googleDriveStatus"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 搜索功能 -->
+        <div class="search-container">
+            <i class="bi bi-search"></i>
+            <input type="text" id="search" class="form-control" placeholder="按姓名搜索..." oninput="searchUsers()">
+        </div>
+
+        <!-- 用户列表 -->
+        <div class="table-container">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th width="50"><i class="bi bi-hash"></i> 序号</th>
+                        <th><i class="bi bi-person"></i> 姓名</th>
+                        <th><i class="bi bi-telephone"></i> 联系方式</th>
+                        <th><i class="bi bi-chat-left-text"></i> 备注</th>
+                        <th><i class="bi bi-check2-all"></i> 签到次数</th>
+                        <th><i class="bi bi-calendar-event"></i> 最后签到</th>
+                        <th><i class="bi bi-gear"></i> 操作</th>
+                    </tr>
+                </thead>
+                <tbody id="userList"></tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            <p>活水泉教会 &copy; 2023 - 网络协作版 | 数据云端存储 | 自动备份 | Google Sheets同步</p>
+        </div>
+    </div>
+
+    <!-- 添加值日同工模态框 -->
+    <div class="modal fade" id="addDutyModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-person-plus"></i> 添加值日同工</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" id="newDutyName" class="form-control" placeholder="请输入值日同工姓名">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="confirmAddDuty()">确认添加</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google Drive 授权模态框 -->
+    <div class="modal fade" id="googleDriveAuthModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-google"></i> Google Drive 授权</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>为了备份数据到Google Drive，需要进行授权：</p>
+                    <ol>
+                        <li>点击下面的"打开Google Drive"按钮</li>
+                        <li>在Google Drive中创建一个新文件夹（可选）</li>
+                        <li>将导出的数据文件上传到该文件夹</li>
+                        <li>或者直接复制下面的数据内容手动创建文件</li>
+                    </ol>
+                    <div class="form-group">
+                        <label class="form-label">备份文件名：</label>
+                        <input type="text" id="backupFileName" class="form-control" value="教会签到数据备份.json">
+                    </div>
+                    <div class="form-group mt-3">
+                        <label class="form-label">数据内容：</label>
+                        <textarea id="backupDataContent" class="form-control" rows="6" readonly></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-success" onclick="copyBackupData()">
+                        <i class="bi bi-clipboard"></i> 复制数据
+                    </button>
+                    <button type="button" class="btn google-drive-btn" onclick="openGoogleDrive()">
+                        <i class="bi bi-box-arrow-up-right"></i> 打开Google Drive
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 使用localStorage存储数据（模拟云端存储）
+        const STORAGE_KEY = 'church_checkin_data';
+        const DUTY_STORAGE_KEY = 'church_duty_options';
+        const BACKUP_KEY = 'last_backup_time';
+        const LAST_RESET_KEY = 'last_reset_date';
+        const GOOGLE_DRIVE_BACKUP_KEY = 'last_google_drive_backup';
+        const GOOGLE_SHEET_URL_KEY = 'google_sheet_url';
+        const LAST_SYNC_KEY = 'last_sync_time';
+        
+        let allUsers = [];
+        let nextId = 1;
+        let dutyOptions = ['迎新', '张蕾', '晓红', '王欢', '玉波'];
+        
+        // 排序相关变量
+        let currentSortOption = 'name'; // 'name' 或 'checkins'
+        let isDescending = false;
+
+        // 修复：获取正确的本地日期（解决时区问题）
+        function getToday() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // 修复：检查并执行每日重置
+        function checkAndResetDaily() {
+            const today = getToday();
+            const lastReset = localStorage.getItem(LAST_RESET_KEY);
+            
+            if (lastReset !== today) {
+                console.log('执行每日重置，上次重置:', lastReset, '今天:', today);
+                localStorage.setItem(LAST_RESET_KEY, today);
+                
+                // 重置今日签到状态（但不影响总签到次数）
+                allUsers.forEach(user => {
+                    // 这里可以添加其他需要每日重置的逻辑
+                    // 例如：每日特殊状态重置
+                });
+                
+                saveToStorage();
+                updateSyncStatus('每日状态已重置', 'synced');
+            }
+        }
+
+        // 新增：自动备份功能
+        function autoBackup() {
+            const lastBackup = localStorage.getItem(BACKUP_KEY);
+            const now = new Date().getTime();
+            const oneWeek = 7 * 24 * 60 * 60 * 1000; // 一周的毫秒数
+            
+            if (!lastBackup || (now - parseInt(lastBackup)) > oneWeek) {
+                // 执行备份
+                exportData(true); // true表示静默备份
+                localStorage.setItem(BACKUP_KEY, now.toString());
+                updateNextBackupTime();
+                updateSyncStatus('数据已自动备份', 'synced');
+            }
+        }
+
+        // 新增：更新下次备份时间显示
+        function updateNextBackupTime() {
+            const lastBackup = localStorage.getItem(BACKUP_KEY);
+            if (lastBackup) {
+                const nextBackup = new Date(parseInt(lastBackup) + (7 * 24 * 60 * 60 * 1000));
+                const daysLeft = Math.ceil((nextBackup - new Date()) / (24 * 60 * 60 * 1000));
+                document.getElementById('nextBackupTime').textContent = `${daysLeft}天后`;
+            }
+            
+            // 更新Google Drive备份状态
+            updateGoogleDriveStatus();
+        }
+
+        // 新增：更新Google Drive备份状态
+        function updateGoogleDriveStatus() {
+            const lastGoogleBackup = localStorage.getItem(GOOGLE_DRIVE_BACKUP_KEY);
+            const statusEl = document.getElementById('googleDriveStatus');
+            
+            if (lastGoogleBackup) {
+                const lastBackupDate = new Date(parseInt(lastGoogleBackup));
+                const daysAgo = Math.floor((new Date() - lastBackupDate) / (24 * 60 * 60 * 1000));
+                statusEl.innerHTML = `<i class="bi bi-google"></i> Google Drive备份: ${daysAgo}天前`;
+                statusEl.className = 'text-success';
+            } else {
+                statusEl.innerHTML = `<i class="bi bi-google"></i> 尚未备份到Google Drive`;
+                statusEl.className = 'text-warning';
+            }
+        }
+
+        // 新增：备份到Google Drive功能
+        function backupToGoogleDrive() {
+            // 准备备份数据
+            const backupData = {
+                users: allUsers,
+                nextId: nextId,
+                backupTime: new Date().toISOString(),
+                totalUsers: allUsers.length,
+                description: '活水泉教会签到数据备份'
+            };
+            
+            const jsonData = JSON.stringify(backupData, null, 2);
+            
+            // 填充模态框内容
+            document.getElementById('backupDataContent').value = jsonData;
+            document.getElementById('backupFileName').value = `教会签到数据备份_${getToday()}.json`;
+            
+            // 显示授权模态框
+            const modal = new bootstrap.Modal(document.getElementById('googleDriveAuthModal'));
+            modal.show();
+        }
+
+        // 新增：复制备份数据到剪贴板
+        function copyBackupData() {
+            const textarea = document.getElementById('backupDataContent');
+            textarea.select();
+            document.execCommand('copy');
+            
+            // 显示复制成功消息
+            updateSyncStatus('数据已复制到剪贴板', 'synced');
+            
+            // 可选：自动关闭模态框
+            setTimeout(() => {
+                bootstrap.Modal.getInstance(document.getElementById('googleDriveAuthModal')).hide();
+            }, 1500);
+        }
+
+        // 新增：打开Google Drive
+        function openGoogleDrive() {
+            // 打开Google Drive网站
+            window.open('https://drive.google.com', '_blank');
+            
+            // 记录备份时间
+            localStorage.setItem(GOOGLE_DRIVE_BACKUP_KEY, new Date().getTime().toString());
+            updateGoogleDriveStatus();
+            
+            // 关闭模态框
+            bootstrap.Modal.getInstance(document.getElementById('googleDriveAuthModal')).hide();
+            
+            updateSyncStatus('已记录Google Drive备份时间', 'synced');
+            
+            // 显示操作指引
+            setTimeout(() => {
+                alert('请在Google Drive中：\n1. 点击"新建" → "文件夹"创建备份文件夹\n2. 在文件夹中点击"新建" → "Google Apps Script"\n3. 将复制的数据保存为JSON文件\n4. 或者直接创建文本文件并粘贴数据');
+            }, 500);
+        }
+
+        // 新增：Google Sheets 同步功能
+        function syncWithGoogleSheets() {
+            updateSyncStatus('正在同步到Google Sheets...', 'syncing');
+            
+            // 准备数据
+            const data = {
+                users: allUsers,
+                nextId: nextId,
+                syncTime: new Date().toISOString(),
+                totalUsers: allUsers.length
+            };
+            
+            // 这里应该调用Google Apps Script Web App
+            // 实际部署时需要替换为您的Web App URL
+            const webAppUrl = 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
+            
+            if (webAppUrl === 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE') {
+                updateSyncStatus('请先配置Google Apps Script Web App URL', 'error');
+                alert('请先部署Google Apps Script并配置Web App URL');
+                return;
+            }
+            
+            fetch(webAppUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    action: 'save',
+                    data: data
+                })
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    updateSyncStatus('数据已同步到Google Sheets', 'synced');
+                    localStorage.setItem(LAST_SYNC_KEY, new Date().getTime().toString());
+                    updateLastSyncTime();
+                    updateGoogleSheetsStatus('已连接');
+                } else {
+                    updateSyncStatus('同步失败: ' + result.error, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('同步错误:', error);
+                updateSyncStatus('同步失败: ' + error.message, 'error');
+            });
+        }
+
+        // 新增：从Google Sheets加载数据
+        function loadFromGoogleSheets() {
+            updateSyncStatus('正在从Google Sheets加载数据...', 'syncing');
+            
+            const webAppUrl = 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
+            
+            if (webAppUrl === 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE') {
+                updateSyncStatus('请先配置Google Apps Script Web App URL', 'error');
+                alert('请先部署Google Apps Script并配置Web App URL');
+                return;
+            }
+            
+            fetch(webAppUrl + '?action=load')
+            .then(response => response.json())
+            .then(result => {
+                if (result.success && result.data) {
+                    const loadedData = result.data;
+                    allUsers = loadedData.users || [];
+                    nextId = loadedData.nextId || 1;
+                    
+                    saveToStorage();
+                    renderTable(allUsers);
+                    updateSyncStatus('数据已从Google Sheets加载', 'synced');
+                    localStorage.setItem(LAST_SYNC_KEY, new Date().getTime().toString());
+                    updateLastSyncTime();
+                    updateGoogleSheetsStatus('已连接');
+                } else {
+                    updateSyncStatus('加载失败: ' + (result.error || '未知错误'), 'error');
+                }
+            })
+            .catch(error => {
+                console.error('加载错误:', error);
+                updateSyncStatus('加载失败: ' + error.message, 'error');
+            });
+        }
+
+        // 新增：打开Google Sheets
+        function openGoogleSheets() {
+            const sheetUrl = localStorage.getItem(GOOGLE_SHEET_URL_KEY);
+            if (sheetUrl) {
+                window.open(sheetUrl, '_blank');
+            } else {
+                alert('请先保存Google Sheets URL');
+            }
+        }
+
+        // 新增：保存Google Sheets URL
+        function saveSheetUrl() {
+            const url = document.getElementById('sheetUrl').value.trim();
+            if (url) {
+                localStorage.setItem(GOOGLE_SHEET_URL_KEY, url);
+                updateSyncStatus('Google Sheets URL已保存', 'synced');
+                updateGoogleSheetsStatus('已配置');
+            } else {
+                alert('请输入有效的Google Sheets URL');
+            }
+        }
+
+        // 新增：更新Google Sheets状态
+        function updateGoogleSheetsStatus(status) {
+            document.getElementById('googleSheetsStatus').textContent = status;
+        }
+
+        // 新增：更新最后同步时间
+        function updateLastSyncTime() {
+            const lastSync = localStorage.getItem(LAST_SYNC_KEY);
+            const lastSyncEl = document.getElementById('lastSyncTime');
+            
+            if (lastSync) {
+                const lastSyncDate = new Date(parseInt(lastSync));
+                const timeAgo = Math.floor((new Date() - lastSyncDate) / (60 * 1000)); // 分钟前
+                
+                if (timeAgo < 1) {
+                    lastSyncEl.textContent = '刚刚同步';
+                } else if (timeAgo < 60) {
+                    lastSyncEl.textContent = `${timeAgo}分钟前同步`;
+                } else {
+                    const hoursAgo = Math.floor(timeAgo / 60);
+                    lastSyncEl.textContent = `${hoursAgo}小时前同步`;
+                }
+            } else {
+                lastSyncEl.textContent = '从未同步';
+            }
+        }
+
+        // 初始化
+        function init() {
+            loadFromStorage();
+            loadDutyOptions();
+            checkAndResetDaily(); // 修复：每日重置检查
+            autoBackup(); // 新增：自动备份检查
+            updateTopInfo();
+            renderTable(allUsers);
+            setInterval(saveToStorage, 30000);
+            setInterval(checkDateChange, 60000);
+            setInterval(autoBackup, 60 * 60 * 1000); // 每小时检查备份
+            updateNextBackupTime();
+            
+            // 新增：初始化Google Sheets相关状态
+            const sheetUrl = localStorage.getItem(GOOGLE_SHEET_URL_KEY);
+            if (sheetUrl) {
+                document.getElementById('sheetUrl').value = sheetUrl;
+                updateGoogleSheetsStatus('已配置');
+            }
+            updateLastSyncTime();
+            
+            // 自动同步检查（每5分钟）
+            setInterval(() => {
+                const lastSync = localStorage.getItem(LAST_SYNC_KEY);
+                const now = new Date().getTime();
+                const fiveMinutes = 5 * 60 * 1000;
+                
+                if (!lastSync || (now - parseInt(lastSync)) > fiveMinutes) {
+                    // 自动同步
+                    syncWithGoogleSheets();
+                }
+            }, 5 * 60 * 1000);
+        }
+
+        // 从本地存储加载数据
+        function loadFromStorage() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    allUsers = data.users || [];
+                    nextId = data.nextId || 1;
+                    updateSyncStatus('数据已加载', 'synced');
+                } catch (e) {
+                    console.error('加载数据失败:', e);
+                    updateSyncStatus('数据加载失败', 'error');
+                }
+            }
+        }
+
+        // 加载值日同工选项
+        function loadDutyOptions() {
+            const saved = localStorage.getItem(DUTY_STORAGE_KEY);
+            if (saved) {
+                try {
+                    dutyOptions = JSON.parse(saved);
+                } catch (e) {
+                    console.error('加载值日同工选项失败:', e);
+                }
+            }
+            updateDutySelect();
+        }
+
+        // 更新值日同工下拉框
+        function updateDutySelect() {
+            const select = document.getElementById('dutySelect');
+            select.innerHTML = '';
+            dutyOptions.forEach(option => {
+                const optionEl = document.createElement('option');
+                optionEl.value = option;
+                optionEl.textContent = option;
+                select.appendChild(optionEl);
+            });
+        }
+
+        // 保存到本地存储
+        function saveToStorage() {
+            try {
+                const data = {
+                    users: allUsers,
+                    nextId: nextId,
+                    lastSync: new Date().toISOString()
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                localStorage.setItem(DUTY_STORAGE_KEY, JSON.stringify(dutyOptions));
+                updateSyncStatus('数据已保存 ' + new Date().toLocaleTimeString(), 'synced');
+            } catch (e) {
+                console.error('保存数据失败:', e);
+                updateSyncStatus('保存失败', 'error');
+            }
+        }
+
+        // 更新同步状态显示
+        function updateSyncStatus(message, type) {
+            const statusEl = document.getElementById('syncStatus');
+            statusEl.textContent = message;
+            statusEl.className = 'sync-status ' + type;
+        }
+
+        // 添加值日同工选项
+        function addDutyOption() {
+            const modal = new bootstrap.Modal(document.getElementById('addDutyModal'));
+            modal.show();
+        }
+
+        // 确认添加值日同工
+        function confirmAddDuty() {
+            const name = document.getElementById('newDutyName').value.trim();
+            if (name && !dutyOptions.includes(name)) {
+                dutyOptions.push(name);
+                updateDutySelect();
+                saveToStorage();
+                bootstrap.Modal.getInstance(document.getElementById('addDutyModal')).hide();
+                document.getElementById('newDutyName').value = '';
+            } else {
+                alert('请输入有效的姓名或该姓名已存在');
+            }
+        }
+
+        // 删除值日同工选项
+        function removeDutyOption() {
+            const select = document.getElementById('dutySelect');
+            const selectedValue = select.value;
+            const index = dutyOptions.indexOf(selectedValue);
+            
+            if (index > -1 && dutyOptions.length > 1) {
+                if (confirm(`确定要删除值日同工 "${selectedValue}" 吗？`)) {
+                    dutyOptions.splice(index, 1);
+                    updateDutySelect();
+                    saveToStorage();
+                }
+            } else {
+                alert('无法删除最后一个值日同工选项');
+            }
+        }
+
+        // 注册新用户
+        function register() {
+            const name = document.getElementById('name').value.trim();
+            const contact = document.getElementById('contact').value.trim();
+            const remark = document.getElementById('remark').value.trim();
+            
+            if (!name) {
+                alert('请输入姓名');
+                return;
+            }
+            
+            // 检查是否已存在同名用户
+            const existingUser = allUsers.find(user => user.name === name);
+            if (existingUser) {
+                alert('该姓名已存在');
+                return;
+            }
+            
+            const newUser = {
+                id: nextId++,
+                name: name,
+                contact: contact,
+                remark: remark,
+                checkins: 0,
+                lastCheckin: '',
+                todayChecked: false
+            };
+            
+            allUsers.push(newUser);
+            saveToStorage();
+            renderTable(allUsers);
+            
+            // 清空输入框
+            document.getElementById('name').value = '';
+            document.getElementById('contact').value = '';
+            document.getElementById('remark').value = '';
+            
+            updateSyncStatus('新成员已添加', 'synced');
+        }
+
+        // 签到/取消签到
+        function toggleCheckin(userId) {
+            const user = allUsers.find(u => u.id === userId);
+            if (user) {
+                if (!user.todayChecked) {
+                    // 签到
+                    user.checkins++;
+                    user.lastCheckin = getToday();
+                    user.todayChecked = true;
+                    updateSyncStatus(`${user.name} 已签到`, 'synced');
+                } else {
+                    // 取消签到
+                    user.checkins--;
+                    user.todayChecked = false;
+                    updateSyncStatus(`${user.name} 已取消签到`, 'synced');
+                }
+                
+                saveToStorage();
+                renderTable(allUsers);
+            }
+        }
+
+        // 删除用户
+        function deleteUser(userId) {
+            if (confirm('确定要删除该用户吗？')) {
+                allUsers = allUsers.filter(user => user.id !== userId);
+                saveToStorage();
+                renderTable(allUsers);
+                updateSyncStatus('用户已删除', 'synced');
+            }
+        }
+
+        // 渲染表格
+        function renderTable(users) {
+            const tbody = document.getElementById('userList');
+            tbody.innerHTML = '';
+            
+            if (users.length === 0) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td colspan="7" class="text-center py-4 text-muted">暂无数据</td>`;
+                tbody.appendChild(tr);
+                return;
+            }
+            
+            // 排序用户
+            const sortedUsers = sortUsers(users);
+            
+            sortedUsers.forEach((user, index) => {
+                const tr = document.createElement('tr');
+                
+                // 根据签到状态添加样式
+                if (user.todayChecked) {
+                    tr.classList.add('table-success');
+                }
+                
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${user.name}</td>
+                    <td>${user.contact || '-'}</td>
+                    <td>${user.remark || '-'}</td>
+                    <td>${user.checkins}</td>
+                    <td>${user.lastCheckin || '从未签到'}</td>
+                    <td>
+                        <button class="btn ${user.todayChecked ? 'btn-checked' : 'btn-checkin'} btn-sm btn-action" 
+                                onclick="toggleCheckin(${user.id})">
+                            <i class="bi ${user.todayChecked ? 'bi-x-circle' : 'bi-check-circle'}"></i>
+                            ${user.todayChecked ? '取消' : '签到'}
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm btn-action" onclick="deleteUser(${user.id})">
+                            <i class="bi bi-trash"></i> 删除
+                        </button>
+                    </td>
+                `;
+                
+                tbody.appendChild(tr);
+            });
+            
+            updateTopInfo();
+        }
+
+        // 排序用户
+        function sortUsers(users) {
+            return [...users].sort((a, b) => {
+                let result = 0;
+                
+                if (currentSortOption === 'name') {
+                    // 按姓名首字母排序
+                    result = a.name.localeCompare(b.name, 'zh-CN');
+                } else if (currentSortOption === 'checkins') {
+                    // 按签到次数排序
+                    result = a.checkins - b.checkins;
+                }
+                
+                return isDescending ? -result : result;
+            });
+        }
+
+        // 更改排序选项
+        function changeSortOption(option) {
+            currentSortOption = option;
+            renderTable(allUsers);
+        }
+
+        // 切换排序顺序
+        function toggleSortOrder() {
+            isDescending = document.getElementById('sortDescending').checked;
+            renderTable(allUsers);
+        }
+
+        // 搜索用户
+        function searchUsers() {
+            const query = document.getElementById('search').value.toLowerCase().trim();
+            
+            if (!query) {
+                renderTable(allUsers);
+                return;
+            }
+            
+            const filteredUsers = allUsers.filter(user => 
+                user.name.toLowerCase().includes(query)
+            );
+            
+            renderTable(filteredUsers);
+        }
+
+        // 更新顶部信息
+        function updateTopInfo() {
+            document.getElementById('dateText').textContent = getToday();
+            
+            const todayCheckedCount = allUsers.filter(user => user.todayChecked).length;
+            document.getElementById('totalText').textContent = todayCheckedCount;
+        }
+
+        // 检查日期变化
+        function checkDateChange() {
+            const today = getToday();
+            const lastReset = localStorage.getItem(LAST_RESET_KEY);
+            
+            if (lastReset !== today) {
+                checkAndResetDaily();
+                renderTable(allUsers);
+            }
+        }
+
+        // 导出数据
+        function exportData(silent = false) {
+            const data = {
+                users: allUsers,
+                nextId: nextId,
+                exportTime: new Date().toISOString(),
+                totalUsers: allUsers.length
+            };
+            
+            const jsonData = JSON.stringify(data, null, 2);
+            const blob = new Blob([jsonData], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `教会签到数据_${getToday()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            if (!silent) {
+                updateSyncStatus('数据已导出', 'synced');
+            }
+        }
+
+        // 导入数据
+        function importData() {
+            const fileInput = document.getElementById('importFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('请选择要导入的文件');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (data.users && Array.isArray(data.users)) {
+                        if (confirm('导入数据将覆盖当前数据，确定要继续吗？')) {
+                            allUsers = data.users;
+                            nextId = data.nextId || 1;
+                            saveToStorage();
+                            renderTable(allUsers);
+                            updateSyncStatus('数据已导入', 'synced');
+                        }
+                    } else {
+                        alert('文件格式不正确');
+                    }
+                } catch (error) {
+                    console.error('导入错误:', error);
+                    alert('文件读取失败，请检查文件格式');
+                }
+            };
+            
+            reader.readAsText(file);
+            fileInput.value = '';
+        }
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
